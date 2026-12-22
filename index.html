@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>스마트폰 운동 능력 측정실</title>
+  <title>올인원 신체능력 & 가동범위 측정실</title>
   <style>
     :root {
       --bg: #0a0f1a;
       --card: #131c2e;
       --border: #25334d;
       --accent: #00e5a3;
-      --blue: #38bdf8;
+      --accent-glow: rgba(0, 229, 163, 0.22);
       --gold: #ffb800;
+      --blue: #38bdf8;
       --danger: #ff4d5a;
       --text: #f1f5f9;
       --muted: #8b9bb4;
@@ -29,7 +30,7 @@
       background: radial-gradient(circle at top, #18253d 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -37,27 +38,43 @@
 
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     header {
-      text-align: center;
-      padding: 4px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
     }
 
     header h1 {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     header p {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
+    }
+
+    .sound-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .https-warning {
@@ -65,45 +82,46 @@
       background: rgba(255, 184, 0, 0.14);
       border: 1px solid rgba(255, 184, 0, 0.45);
       color: #ffe08a;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       padding: 9px 12px;
       border-radius: 10px;
       line-height: 1.4;
     }
 
-    /* 종합 요약 바 */
+    /* 10종목 최고 기록 요약 (5x2) */
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
     }
 
     .summary-pill {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
+      border-radius: 9px;
+      padding: 6px 2px;
       text-align: center;
     }
 
     .summary-pill .s-lbl {
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .summary-pill .s-val {
-      font-size: 0.92rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: var(--gold);
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
 
-    /* 탭 네비게이션 */
+    /* 10종목 탭 (5x2 그리드) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: #0d1422;
       padding: 5px;
       border-radius: 14px;
@@ -114,20 +132,21 @@
       background: transparent;
       color: var(--muted);
       border: none;
-      border-radius: 10px;
-      padding: 9px 4px;
-      font-size: 0.78rem;
+      border-radius: 9px;
+      padding: 7px 2px;
+      font-size: 0.67rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s;
+      transition: all 0.16s;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      white-space: nowrap;
     }
 
     .tab-btn span.ico {
-      font-size: 1.1rem;
+      font-size: 1rem;
     }
 
     .tab-btn.active {
@@ -140,14 +159,14 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
     }
 
     .panel {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .panel.active {
@@ -155,65 +174,149 @@
     }
 
     .mode-desc {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.45;
       background: rgba(10, 15, 26, 0.55);
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid rgba(37, 51, 77, 0.6);
     }
 
+    .warning-box {
+      background: rgba(255, 77, 90, 0.11);
+      border: 1px solid rgba(255, 77, 90, 0.35);
+      color: #ffb3b8;
+      font-size: 0.76rem;
+      padding: 9px 11px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .speed-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .speed-box {
+      background: rgba(10, 15, 26, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .speed-box.best {
+      border-color: rgba(255, 184, 0, 0.45);
+      background: linear-gradient(180deg, rgba(255, 184, 0, 0.08), rgba(10, 15, 26, 0.75));
+    }
+
+    .speed-label {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .speed-box.best .speed-label { color: var(--gold); }
+    .speed-value { font-size: 2.15rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+    .speed-box.best .speed-value { color: var(--gold); }
+    .speed-unit { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .speed-mph { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+
     .result-hero {
       text-align: center;
-      padding: 18px 10px;
+      padding: 16px 10px;
       background: rgba(10, 15, 26, 0.65);
       border: 1px solid var(--border);
       border-radius: 14px;
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .result-hero.state-wait {
-      background: rgba(255, 77, 90, 0.18);
-      border-color: var(--danger);
+    .result-hero.state-wait { background: rgba(255, 77, 90, 0.18); border-color: var(--danger); }
+    .result-hero.state-go { background: rgba(0, 229, 163, 0.22); border-color: var(--accent); }
+    .result-hero.state-armed { border-color: var(--gold); background: rgba(255, 184, 0, 0.08); }
+
+    .hero-status { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .hero-num { font-size: 2.8rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .hero-unit { font-size: 0.86rem; color: var(--accent); font-weight: 700; margin-top: 4px; }
+    .hero-sub { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
+
+    /* ROM 각도기 SVG */
+    .protractor-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 6px;
     }
 
-    .result-hero.state-go {
-      background: rgba(0, 229, 163, 0.22);
-      border-color: var(--accent);
+    /* 좌우 회전 게이지 */
+    .lr-gauge {
+      position: relative;
+      height: 14px;
+      background: #0a0f1a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .lr-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255,255,255,0.35);
+      z-index: 2;
+    }
+    .lr-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, var(--blue), var(--accent));
+      transition: left 0.05s, width 0.05s;
     }
 
-    .result-hero.state-armed {
-      border-color: var(--gold);
-      background: rgba(255, 184, 0, 0.08);
-    }
-
-    .hero-status {
-      font-size: 0.82rem;
-      font-weight: 700;
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 6px;
     }
 
-    .hero-num {
-      font-size: 3rem;
-      font-weight: 900;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .hero-unit {
-      font-size: 0.9rem;
-      color: var(--accent);
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
       font-weight: 700;
-      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(139, 155, 180, 0.15);
+      color: var(--muted);
     }
 
-    .hero-sub {
+    .badge.active { background: rgba(0, 229, 163, 0.15); color: var(--accent); }
+    .badge.swinging { background: rgba(255, 184, 0, 0.2); color: var(--gold); }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .settings-row select {
+      background: #0a0f1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
       font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
+      max-width: 62%;
     }
 
     .btn-row {
@@ -226,65 +329,41 @@
       border: none;
       border-radius: 12px;
       padding: 13px 14px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s;
     }
 
-    button.action-btn:active {
-      transform: scale(0.97);
-    }
+    button.action-btn:active { transform: scale(0.97); }
 
     .btn-start {
       grid-column: span 2;
       background: var(--accent);
       color: #052017;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .btn-start.stop {
       background: var(--danger);
       color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 77, 90, 0.25);
     }
 
     .btn-sub {
       background: #1f2b42;
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       padding: 10px;
     }
 
-    .meter-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .meter-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .meter-bar {
-      flex: 1;
-      height: 8px;
-      background: #0a0f1a;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
-      transition: width 0.05s linear;
-    }
+    .meter-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .meter-row { display: flex; align-items: center; gap: 8px; font-size: 0.73rem; color: var(--muted); }
+    .meter-bar { flex: 1; height: 8px; background: #0a0f1a; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.05s linear; }
 
     .history-box {
-      max-height: 150px;
+      max-height: 145px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -299,76 +378,114 @@
       border: 1px solid rgba(37, 51, 77, 0.6);
       border-radius: 8px;
       padding: 7px 10px;
-      font-size: 0.8rem;
-    }
-
-    .h-empty {
-      text-align: center;
-      color: var(--muted);
       font-size: 0.78rem;
-      padding: 12px 0;
     }
 
-    .footer-note {
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-bottom: 16px;
-    }
+    .h-empty { text-align: center; color: var(--muted); font-size: 0.77rem; padding: 12px 0; }
+    .footer-note { text-align: center; font-size: 0.7rem; color: var(--muted); line-height: 1.4; margin-bottom: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>🏋️ 스마트폰 운동 능력 측정실</h1>
-      <p>모션 센서로 측정하는 4가지 피지컬 테스트</p>
+      <div>
+        <h1>🏋️ 종합 신체능력 측정실</h1>
+        <p>모션 센서 기반 10종 운동능력 · 가동범위 테스트</p>
+      </div>
+      <label class="sound-pill">
+        <input id="globalSound" type="checkbox" checked style="accent-color: var(--accent);" />
+        🔊 효과음
+      </label>
     </header>
 
     <div id="httpsWarning" class="https-warning">
-      🔒 <strong>HTTPS 연결 필요:</strong> 모바일 브라우저는 <code>https://</code> 환경에서만 모션 센서를 허용합니다.
+      🔒 <strong>HTTPS 연결 필요:</strong> 모바일 브라우저는 <code>https://</code> 또는 <code>localhost</code> 환경에서만 모션 센서를 허용합니다.
     </div>
 
-    <!-- 최고 기록 요약 -->
+    <!-- 10종목 최고 기록 요약 -->
     <div class="summary-strip">
-      <div class="summary-pill">
-        <div class="s-lbl">🦘 최고 점프</div>
-        <div id="sumJump" class="s-val">-</div>
-      </div>
-      <div class="summary-pill">
-        <div class="s-lbl">⚡ 최고 반응</div>
-        <div id="sumReact" class="s-val">-</div>
-      </div>
-      <div class="summary-pill">
-        <div class="s-lbl">🥊 최고 펀치</div>
-        <div id="sumPunch" class="s-val">-</div>
-      </div>
-      <div class="summary-pill">
-        <div class="s-lbl">🧘 최고 균형</div>
-        <div id="sumBalance" class="s-val">-</div>
-      </div>
+      <div class="summary-pill"><div class="s-lbl">⚾ 배트</div><div id="sumBat" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🦘 점프</div><div id="sumJump" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">⚡ 반응</div><div id="sumReact" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🥊 펀치</div><div id="sumPunch" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🧘 균형</div><div id="sumBal" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🏃 스텝</div><div id="sumFeet" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🏋️ 스쿼트</div><div id="sumSquat" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🎯 정밀</div><div id="sumAim" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">📐 관절</div><div id="sumRom" class="s-val">-</div></div>
+      <div class="summary-pill"><div class="s-lbl">🔄 회전</div><div id="sumTwist" class="s-val">-</div></div>
     </div>
 
-    <!-- 종목 선택 탭 -->
+    <!-- 10종목 탭 -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="jump">
-        <span class="ico">🦘</span>점프력
-      </button>
-      <button class="tab-btn" data-tab="react">
-        <span class="ico">⚡</span>반응속도
-      </button>
-      <button class="tab-btn" data-tab="punch">
-        <span class="ico">🥊</span>펀치파워
-      </button>
-      <button class="tab-btn" data-tab="balance">
-        <span class="ico">🧘</span>균형감각
-      </button>
+      <button class="tab-btn active" data-tab="bat"><span class="ico">⚾</span>배트스피드</button>
+      <button class="tab-btn" data-tab="jump"><span class="ico">🦘</span>점프력</button>
+      <button class="tab-btn" data-tab="react"><span class="ico">⚡</span>반응속도</button>
+      <button class="tab-btn" data-tab="punch"><span class="ico">🥊</span>펀치파워</button>
+      <button class="tab-btn" data-tab="balance"><span class="ico">🧘</span>균형감각</button>
+      <button class="tab-btn" data-tab="feet"><span class="ico">🏃</span>폭풍스텝</button>
+      <button class="tab-btn" data-tab="squat"><span class="ico">🏋️</span>스쿼트</button>
+      <button class="tab-btn" data-tab="aim"><span class="ico">🎯</span>정밀도</button>
+      <button class="tab-btn" data-tab="rom"><span class="ico">📐</span>관절가동</button>
+      <button class="tab-btn" data-tab="twist"><span class="ico">🔄</span>회전가동</button>
     </div>
 
-    <!-- 1. 점프력 패널 -->
-    <section id="panel-jump" class="card panel active">
+    <!-- 1. 배트 스피드 (기존 그대로) -->
+    <section id="panel-bat" class="card panel active">
+      <div class="warning-box">
+        ⚠️ <strong>안전 주의:</strong> 스윙 시 폰이 날아가지 않도록 스트랩을 착용하거나 양손으로 단단히 쥐고 넓은 공간에서 사용하세요.
+      </div>
+      <div class="status-line">
+        <span id="batBadge" class="badge">대기 중</span>
+        <span id="batSensorInfo" style="font-size: 0.72rem;">센서 대기</span>
+      </div>
+      <div class="speed-grid">
+        <div class="speed-box best">
+          <div class="speed-label">🏆 최고 배트 스피드</div>
+          <div id="batBestKmh" class="speed-value">0.0</div>
+          <div class="speed-unit">km/h</div>
+          <div id="batBestMph" class="speed-mph">0.0 mph</div>
+        </div>
+        <div class="speed-box">
+          <div class="speed-label">⚡ 직전 스윙</div>
+          <div id="batLastKmh" class="speed-value">0.0</div>
+          <div class="speed-unit">km/h</div>
+          <div id="batLastMph" class="speed-mph">0.0 mph</div>
+        </div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span style="width: 66px;">회전 속도</span>
+          <div class="meter-bar"><div id="batGyroBar" class="meter-fill"></div></div>
+          <span id="batGyroVal" style="width: 58px; text-align: right;">0 °/s</span>
+        </div>
+        <div class="meter-row">
+          <span style="width: 66px;">선형 가속</span>
+          <div class="meter-bar"><div id="batAccelBar" class="meter-fill"></div></div>
+          <span id="batAccelVal" style="width: 58px; text-align: right;">0.0 G</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="batLength">배트 규격 (유효 반경)</label>
+        <select id="batLength">
+          <option value="0.58">유소년용 (30인치 / ~76cm)</option>
+          <option value="0.65" selected>성인 표준 (33인치 / ~84cm)</option>
+          <option value="0.68">장타용 (34인치 / ~86cm)</option>
+          <option value="0.00">손 속도만 측정 (배트 길이 0)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="batStartBtn" class="action-btn btn-start">배트 스피드 측정 시작</button>
+        <button id="batResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="batSimBtn" class="action-btn btn-sub">가상 스윙 테스트</button>
+      </div>
+      <div id="batHistory" class="history-box"><div class="h-empty">스윙 기록이 없습니다.</div></div>
+    </section>
+
+    <!-- 2. 점프력 -->
+    <section id="panel-jump" class="card panel">
       <div class="mode-desc">
-        💡 <strong>측정 방법:</strong> 시작 버튼을 누른 뒤 <strong>3초 카운트다운</strong> 동안 폰을 주머니에 넣거나 가슴에 양손으로 꼭 붙이세요. "점프!" 신호 후 제자리에서 최대한 높이 뛰었다 착지하면 체공 시간으로 높이를 계산합니다.
+        💡 <strong>측정 방법:</strong> 시작 후 <strong>3초 카운트다운</strong> 동안 폰을 주머니에 꼭 넣거나 가슴에 밀착하세요. "점프!" 신호 후 뛰었다 착지하면 체공 시간으로 높이를 계산합니다.
       </div>
       <div id="jumpHero" class="result-hero">
         <div id="jumpStatus" class="hero-status">대기 중</div>
@@ -378,7 +495,7 @@
       </div>
       <div class="meter-wrap">
         <div class="meter-row">
-          <span style="width: 68px;">중력 감지</span>
+          <span style="width: 66px;">중력 감지</span>
           <div class="meter-bar"><div id="jumpGBar" class="meter-fill"></div></div>
           <span id="jumpGVal" style="width: 50px; text-align: right;">1.0 G</span>
         </div>
@@ -391,10 +508,10 @@
       <div id="jumpHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
     </section>
 
-    <!-- 2. 반응속도 패널 -->
+    <!-- 3. 반응속도 -->
     <section id="panel-react" class="card panel">
       <div class="mode-desc">
-        💡 <strong>측정 방법:</strong> 시작을 누르고 빨간 대기 화면에서 움직이지 마세요. 1.5~4초 사이 무작위로 <strong>초록 화면 + 삐 소리</strong>가 나오면 즉시 팔을 뻗거나 폰을 빠르게 흔드세요!
+        💡 <strong>측정 방법:</strong> 빨간 대기 화면에서 움직이지 말고 기다리세요. 무작위 시간 뒤 <strong>초록 화면 + 삐 소리</strong>가 나오면 즉시 팔을 뻗거나 폰을 빠르게 움직이세요!
       </div>
       <div id="reactHero" class="result-hero">
         <div id="reactStatus" class="hero-status">대기 중</div>
@@ -410,10 +527,10 @@
       <div id="reactHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
     </section>
 
-    <!-- 3. 펀치파워 패널 -->
+    <!-- 4. 펀치파워 -->
     <section id="panel-punch" class="card panel">
-      <div class="mode-desc">
-        ⚠️ <strong>안전 주의:</strong> 폰을 놓치지 않게 손에 꽉 쥐거나 스트랩을 거세요. 측정 시작 후 허공에 직선 펀치나 스윙을 내지르면 순간 가속도(G)와 타격 속도를 측정합니다.
+      <div class="warning-box">
+        ⚠️ <strong>안전 주의:</strong> 폰을 놓치지 않게 꽉 쥐고 스트랩을 착용하세요. 허공에 직선 펀치를 날리면 순간 충격(G)과 타격 속도를 측정합니다.
       </div>
       <div id="punchHero" class="result-hero">
         <div id="punchStatus" class="hero-status">대기 중</div>
@@ -423,7 +540,7 @@
       </div>
       <div class="meter-wrap">
         <div class="meter-row">
-          <span style="width: 68px;">순간 가속</span>
+          <span style="width: 66px;">순간 가속</span>
           <div class="meter-bar"><div id="punchGBar" class="meter-fill"></div></div>
           <span id="punchGVal" style="width: 50px; text-align: right;">0.0 G</span>
         </div>
@@ -436,10 +553,10 @@
       <div id="punchHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
     </section>
 
-    <!-- 4. 균형감각 패널 -->
+    <!-- 5. 균형감각 -->
     <section id="panel-balance" class="card panel">
       <div class="mode-desc">
-        💡 <strong>측정 방법:</strong> 한 발로 서서 양손으로 폰을 가슴 앞에 수평으로 잡으세요. 시작 후 3초 뒤부터 <strong>10초간</strong> 흔들림을 측정합니다. (눈을 감고 측정하면 훨씬 어렵습니다!)
+        💡 <strong>측정 방법:</strong> 한 발로 서서 양손으로 폰을 가슴 앞에 수평으로 잡으세요. 3초 후부터 <strong>10초간</strong> 흔들림을 측정합니다. (눈을 감으면 난이도 급상승!)
       </div>
       <div id="balanceHero" class="result-hero">
         <div id="balanceStatus" class="hero-status">대기 중</div>
@@ -449,7 +566,7 @@
       </div>
       <div class="meter-wrap">
         <div class="meter-row">
-          <span style="width: 68px;">실시간 흔들림</span>
+          <span style="width: 66px;">실시간 흔들림</span>
           <div class="meter-bar"><div id="balBar" class="meter-fill"></div></div>
           <span id="balDegVal" style="width: 54px; text-align: right;">0 °/s</span>
         </div>
@@ -462,8 +579,156 @@
       <div id="balHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
     </section>
 
+    <!-- 6. 폭풍스텝 -->
+    <section id="panel-feet" class="card panel">
+      <div class="mode-desc">
+        💡 <strong>측정 방법:</strong> 3초 동안 폰을 주머니에 넣거나 손에 꽉 쥐세요. 시작 신호 후 <strong>10초간</strong> 제자리에서 최대한 빠르게 발을 구르세요!
+      </div>
+      <div id="feetHero" class="result-hero">
+        <div id="feetStatus" class="hero-status">대기 중</div>
+        <div id="feetVal" class="hero-num">0</div>
+        <div class="hero-unit">스텝 (10초)</div>
+        <div id="feetSub" class="hero-sub">남은 시간: 10.0초 · 초당 속도: 0.0 Hz · 최고: 0회</div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span style="width: 66px;">발구름 충격</span>
+          <div class="meter-bar"><div id="feetBar" class="meter-fill"></div></div>
+          <span id="feetGVal" style="width: 50px; text-align: right;">1.0 G</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="feetStartBtn" class="action-btn btn-start">10초 폭풍스텝 시작</button>
+        <button id="feetResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="feetSimBtn" class="action-btn btn-sub">가상 스텝 테스트</button>
+      </div>
+      <div id="feetHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
+    </section>
+
+    <!-- 7. 30초 스쿼트 -->
+    <section id="panel-squat" class="card panel">
+      <div class="mode-desc">
+        💡 <strong>측정 방법:</strong> 양손으로 폰을 가슴 앞에 딱 붙이고 서세요. 3초 후 <strong>30초간</strong> 스쿼트를 하면 앉았다 일어나는 횟수를 자동 카운트합니다!
+      </div>
+      <div id="squatHero" class="result-hero">
+        <div id="squatStatus" class="hero-status">대기 중</div>
+        <div id="squatVal" class="hero-num">0</div>
+        <div class="hero-unit">회 (30초)</div>
+        <div id="squatSub" class="hero-sub">남은 시간: 30.0초 · 최고 기록: 0회</div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span style="width: 66px;">수직 움직임</span>
+          <div class="meter-bar"><div id="squatBar" class="meter-fill"></div></div>
+          <span id="squatGVal" style="width: 50px; text-align: right;">1.0 G</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="squatStartBtn" class="action-btn btn-start">30초 스쿼트 시작</button>
+        <button id="squatResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="squatSimBtn" class="action-btn btn-sub">가상 스쿼트 테스트</button>
+      </div>
+      <div id="squatHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
+    </section>
+
+    <!-- 8. 팔 뻗기 정밀도 -->
+    <section id="panel-aim" class="card panel">
+      <div class="mode-desc">
+        💡 <strong>측정 방법:</strong> 팔을 앞으로 일자로 쭉 뻗어 폰을 들고 서세요. 3초 후부터 <strong>10초간</strong> 미세한 손떨림을 측정해 정밀도 점수를 매깁니다.
+      </div>
+      <div id="aimHero" class="result-hero">
+        <div id="aimStatus" class="hero-status">대기 중</div>
+        <div id="aimVal" class="hero-num">0</div>
+        <div class="hero-unit">점 / 100점</div>
+        <div id="aimSub" class="hero-sub">남은 시간: 10.0초 · 최고 기록: 0점</div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span style="width: 66px;">미세 손떨림</span>
+          <div class="meter-bar"><div id="aimBar" class="meter-fill"></div></div>
+          <span id="aimDegVal" style="width: 54px; text-align: right;">0 °/s</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="aimStartBtn" class="action-btn btn-start">10초 정밀도 측정 시작</button>
+        <button id="aimResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="aimSimBtn" class="action-btn btn-sub">가상 정밀도 테스트</button>
+      </div>
+      <div id="aimHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
+    </section>
+
+    <!-- 9. 관절 가동범위 ROM (NEW) -->
+    <section id="panel-rom" class="card panel">
+      <div class="mode-desc" id="romGuide">
+        💡 <strong>사용법:</strong> 측정 부위를 선택하고 시작 버튼을 누르세요. 2초 뒤 시작 자세가 <strong>0°</strong>로 자동 설정되며, 이후 천천히 최대치까지 꺾거나 올린 각도를 측정합니다. (완료 시 버튼 클릭)
+      </div>
+      <div class="settings-row">
+        <label for="romPreset">측정 관절 선택</label>
+        <select id="romPreset">
+          <option value="shoulder">어깨 들기 (팔 아래 0° → 만세 170°+)</option>
+          <option value="back">허리 유연성 / 체전굴 (서서 0° → 숙이기 100°+)</option>
+          <option value="hip">고관절 / 다리 들기 (누워서 0° → 들기 80°+)</option>
+          <option value="free">자유 관절 (무릎 · 발목 · 목 꺾기)</option>
+        </select>
+      </div>
+      <div id="romHero" class="result-hero">
+        <div id="romStatus" class="hero-status">대기 중</div>
+        <div class="protractor-wrap">
+          <svg width="210" height="118" viewBox="0 0 210 118">
+            <path d="M 15 105 A 90 90 0 0 1 195 105" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+            <path id="romPeakArc" d="M 15 105 A 90 90 0 0 1 15 105" fill="none" stroke="#ffb800" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+            <path id="romCurrArc" d="M 15 105 A 90 90 0 0 1 15 105" fill="none" stroke="#00e5a3" stroke-width="14" stroke-linecap="round"/>
+            <text x="15" y="116" fill="#8b9bb4" font-size="10" text-anchor="middle">0°</text>
+            <text x="105" y="10" fill="#8b9bb4" font-size="10" text-anchor="middle">90°</text>
+            <text x="195" y="116" fill="#8b9bb4" font-size="10" text-anchor="middle">180°</text>
+          </svg>
+        </div>
+        <div id="romVal" class="hero-num">0.0°</div>
+        <div class="hero-unit">최대 가동 각도 (현재: <span id="romCurrTxt">0.0°</span>)</div>
+        <div id="romSub" class="hero-sub">최고 기록: 0.0°</div>
+      </div>
+      <div class="btn-row">
+        <button id="romStartBtn" class="action-btn btn-start">0° 기준 잡고 측정 시작</button>
+        <button id="romResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="romSimBtn" class="action-btn btn-sub">가상 가동범위 테스트</button>
+      </div>
+      <div id="romHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
+    </section>
+
+    <!-- 10. 회전 가동범위 (NEW) -->
+    <section id="panel-twist" class="card panel">
+      <div class="mode-desc">
+        💡 <strong>사용법:</strong> 정면을 보고 폰을 가슴 앞이나 이마/턱에 대고 시작하세요. 2초 뒤 정면이 <strong>0°</strong>로 설정되며, 왼쪽·오른쪽으로 천천히 끝까지 돌린 최대 회전 범위를 측정합니다.
+      </div>
+      <div class="settings-row">
+        <label for="twistPreset">회전 부위 선택</label>
+        <select id="twistPreset">
+          <option value="spine">허리 / 흉추 좌우 회전 (목표 각 60°+)</option>
+          <option value="neck">목 좌우 회전 (목표 각 70°+)</option>
+          <option value="swing">야구 / 골프 백스윙 코일링 (목표 80°+)</option>
+        </select>
+      </div>
+      <div id="twistHero" class="result-hero">
+        <div id="twistStatus" class="hero-status">대기 중</div>
+        <div id="twistVal" class="hero-num">0°</div>
+        <div class="hero-unit">총 좌우 회전 범위 (현재: <span id="twistCurrTxt">0°</span>)</div>
+        <div class="lr-gauge">
+          <div class="lr-center"></div>
+          <div id="twistFill" class="lr-fill" style="left:50%; width:0%;"></div>
+        </div>
+        <div id="twistSub" class="hero-sub">좌: 0° · 우: 0° · 최고 범위: 0°</div>
+      </div>
+      <div class="btn-row">
+        <button id="twistStartBtn" class="action-btn btn-start">0° 기준 잡고 회전 측정 시작</button>
+        <button id="twistResetBtn" class="action-btn btn-sub">기록 초기화</button>
+        <button id="twistSimBtn" class="action-btn btn-sub">가상 회전 테스트</button>
+      </div>
+      <div id="twistHistory" class="history-box"><div class="h-empty">측정 기록이 없습니다.</div></div>
+    </section>
+
     <p class="footer-note">
-      * 점프력 공식: h = (1/8) × g × 체공시간² (착지 시 무릎을 과하게 굽히지 않고 똑바로 착지할수록 정확합니다)
+      * 관절 가동범위(📐)는 중력 벡터 각도 차이로 계산되어 폰을 잡는 방향에 상관없이 0°~180°를 정확히 측정합니다.<br>
+      * 회전 가동범위(🔄)는 수직축 기준 자이로 적분으로 좌우 회전 범위를 측정합니다. (완료 버튼을 누르면 기록이 저장됩니다)
     </p>
   </div>
 
@@ -473,9 +738,10 @@
         document.getElementById('httpsWarning').style.display = 'block';
       }
 
-      // 오디오 알림
+      const globalSound = document.getElementById('globalSound');
       let audioCtx = null;
-      function beep(freq = 600, dur = 0.1, type = 'sine', delay = 0) {
+      function beep(freq = 600, dur = 0.1, type = 'sine', delay = 0, vol = 0.18) {
+        if (!globalSound.checked) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -483,7 +749,7 @@
           const gain = audioCtx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -492,7 +758,6 @@
         } catch (e) {}
       }
 
-      // iOS 센서 권한 요청 공통 함수
       let sensorGranted = false;
       async function ensureMotionPermission() {
         if (typeof DeviceMotionEvent === 'undefined') {
@@ -515,33 +780,92 @@
         return true;
       }
 
-      // 공통 센서 루프 관리
-      let activeMode = null; // 'jump' | 'react' | 'punch' | 'balance' | null
+      let activeMode = null;
       let lastTs = null;
       let gravEst = { x: 0, y: 0, z: 9.81 };
+      let countdownTimer = null;
+      let reactWaitTimer = null;
+
+      const best = {
+        bat: 0, jump: 0, react: Infinity, punch: 0,
+        balance: 0, feet: 0, squat: 0, aim: 0,
+        rom: 0, twist: 0
+      };
+
+      const sumEls = {
+        bat: document.getElementById('sumBat'),
+        jump: document.getElementById('sumJump'),
+        react: document.getElementById('sumReact'),
+        punch: document.getElementById('sumPunch'),
+        balance: document.getElementById('sumBal'),
+        feet: document.getElementById('sumFeet'),
+        squat: document.getElementById('sumSquat'),
+        aim: document.getElementById('sumAim'),
+        rom: document.getElementById('sumRom'),
+        twist: document.getElementById('sumTwist')
+      };
+
+      function renderHistoryList(el, list, formatter, emptyText = '측정 기록이 없습니다.') {
+        if (list.length === 0) {
+          el.innerHTML = `<div class="h-empty">${emptyText}</div>`;
+          return;
+        }
+        el.innerHTML = list.slice().reverse().map((item, idx) => `
+          <div class="h-item">
+            <span>#${list.length - idx} <span style="color:var(--muted); font-size:0.71rem;">${item.time}</span></span>
+            <strong>${formatter(item)}</strong>
+          </div>
+        `).join('');
+      }
 
       function stopAllModes() {
-        clearTimeout(jumpCountdownTimer);
+        clearTimeout(countdownTimer);
         clearTimeout(reactWaitTimer);
-        clearTimeout(balCountdownTimer);
-        if (activeMode) {
-          window.removeEventListener('devicemotion', onDeviceMotion);
-        }
+        if (activeMode) window.removeEventListener('devicemotion', onDeviceMotion);
         activeMode = null;
         lastTs = null;
 
-        // 버튼 UI 초기화
-        jumpStartBtn.textContent = '점프 측정 시작 (3초 후 준비)';
-        jumpStartBtn.classList.remove('stop');
-        reactStartBtn.textContent = '반응속도 테스트 시작';
-        reactStartBtn.classList.remove('stop');
-        punchStartBtn.textContent = '펀치 측정 시작';
-        punchStartBtn.classList.remove('stop');
-        balStartBtn.textContent = '10초 균형 측정 시작';
-        balStartBtn.classList.remove('stop');
+        const btnDefaults = [
+          ['batStartBtn', '배트 스피드 측정 시작'],
+          ['jumpStartBtn', '점프 측정 시작 (3초 후 준비)'],
+          ['reactStartBtn', '반응속도 테스트 시작'],
+          ['punchStartBtn', '펀치 측정 시작'],
+          ['balStartBtn', '10초 균형 측정 시작'],
+          ['feetStartBtn', '10초 폭풍스텝 시작'],
+          ['squatStartBtn', '30초 스쿼트 시작'],
+          ['aimStartBtn', '10초 정밀도 측정 시작'],
+          ['romStartBtn', '0° 기준 잡고 측정 시작'],
+          ['twistStartBtn', '0° 기준 잡고 회전 측정 시작']
+        ];
+        btnDefaults.forEach(([id, txt]) => {
+          const el = document.getElementById(id);
+          el.textContent = txt;
+          el.classList.remove('stop');
+        });
+        document.getElementById('batBadge').className = 'badge';
+        document.getElementById('batBadge').textContent = '대기 중';
       }
 
-      // 탭 전환
+      function startCountdown(modeName, seconds, statusEl, heroEl, msgPrefix, onGo) {
+        let sec = seconds;
+        heroEl.className = 'result-hero state-wait';
+        statusEl.textContent = `${msgPrefix} ${sec}초`;
+        beep(440, 0.08);
+        const tick = () => {
+          if (activeMode !== modeName) return;
+          sec--;
+          if (sec > 0) {
+            statusEl.textContent = `${msgPrefix} ${sec}초`;
+            beep(440, 0.08);
+            countdownTimer = setTimeout(tick, 1000);
+          } else {
+            beep(880, 0.16, 'triangle');
+            onGo();
+          }
+        };
+        countdownTimer = setTimeout(tick, 1000);
+      }
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           stopAllModes();
@@ -552,466 +876,571 @@
         });
       });
 
-      // 기록 상태
-      const best = { jump: 0, react: Infinity, punch: 0, balance: 0 };
-      const sumJump = document.getElementById('sumJump');
-      const sumReact = document.getElementById('sumReact');
-      const sumPunch = document.getElementById('sumPunch');
-      const sumBalance = document.getElementById('sumBalance');
+      /* =========================
+         1. 배트 스피드 (기존 그대로)
+      ========================= */
+      const batBadge = document.getElementById('batBadge');
+      const batSensorInfo = document.getElementById('batSensorInfo');
+      const batBestKmh = document.getElementById('batBestKmh');
+      const batBestMph = document.getElementById('batBestMph');
+      const batLastKmh = document.getElementById('batLastKmh');
+      const batLastMph = document.getElementById('batLastMph');
+      const batGyroBar = document.getElementById('batGyroBar');
+      const batGyroVal = document.getElementById('batGyroVal');
+      const batAccelBar = document.getElementById('batAccelBar');
+      const batAccelVal = document.getElementById('batAccelVal');
+      const batLength = document.getElementById('batLength');
+      const batStartBtn = document.getElementById('batStartBtn');
+      const batResetBtn = document.getElementById('batResetBtn');
+      const batSimBtn = document.getElementById('batSimBtn');
+      const batHistory = document.getElementById('batHistory');
 
-      function renderHistoryList(el, list, formatter) {
-        if (list.length === 0) {
-          el.innerHTML = '<div class="h-empty">측정 기록이 없습니다.</div>';
-          return;
-        }
-        el.innerHTML = list.slice().reverse().map((item, idx) => `
-          <div class="h-item">
-            <span>#${list.length - idx} <span style="color:var(--muted); font-size:0.72rem;">${item.time}</span></span>
-            <strong>${formatter(item)}</strong>
-          </div>
-        `).join('');
+      let batRecords = [], batHandVel = 0, isBatSwinging = false, batPeakMs = 0, batPeakDeg = 0, batPeakG = 0, batQuietTs = 0;
+
+      function recordBat(speedMs, peakDeg, peakG) {
+        const kmh = speedMs * 3.6;
+        if (kmh < 15) return;
+        const isNew = kmh > best.bat;
+        if (isNew) {
+          best.bat = kmh; sumEls.bat.textContent = kmh.toFixed(0) + 'km/h';
+          beep(660, 0.1, 'triangle', 0); beep(880, 0.12, 'triangle', 0.1); beep(1174, 0.22, 'triangle', 0.2);
+        } else beep(587, 0.14);
+        batLastKmh.textContent = kmh.toFixed(1);
+        batLastMph.textContent = (kmh * 0.621371).toFixed(1) + ' mph';
+        batBestKmh.textContent = best.bat.toFixed(1);
+        batBestMph.textContent = (best.bat * 0.621371).toFixed(1) + ' mph';
+        batRecords.push({ kmh, mph: kmh * 0.621371, deg: peakDeg, g: peakG, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(batHistory, batRecords, r => `${r.kmh.toFixed(1)} km/h (${r.mph.toFixed(1)}mph · ${r.g.toFixed(1)}G)`, '스윙 기록이 없습니다.');
       }
 
-      /* =========================
-         1. 점프력 측정
-      ========================= */
-      const jumpHero = document.getElementById('jumpHero');
-      const jumpStatus = document.getElementById('jumpStatus');
-      const jumpVal = document.getElementById('jumpVal');
-      const jumpSub = document.getElementById('jumpSub');
-      const jumpGBar = document.getElementById('jumpGBar');
-      const jumpGVal = document.getElementById('jumpGVal');
-      const jumpStartBtn = document.getElementById('jumpStartBtn');
-      const jumpResetBtn = document.getElementById('jumpResetBtn');
-      const jumpSimBtn = document.getElementById('jumpSimBtn');
-      const jumpHistoryEl = document.getElementById('jumpHistory');
+      batStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'bat') { stopAllModes(); return; }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes();
+        activeMode = 'bat'; batHandVel = 0; isBatSwinging = false;
+        batStartBtn.textContent = '측정 중지'; batStartBtn.classList.add('stop');
+        batBadge.className = 'badge active'; batBadge.textContent = '측정 중 (스윙하세요)';
+        beep(523, 0.08); beep(659, 0.1, 'sine', 0.09);
+        window.addEventListener('devicemotion', onDeviceMotion);
+      });
+      batResetBtn.addEventListener('click', () => {
+        best.bat = 0; batRecords = []; sumEls.bat.textContent = '-';
+        batBestKmh.textContent = '0.0'; batBestMph.textContent = '0.0 mph';
+        batLastKmh.textContent = '0.0'; batLastMph.textContent = '0.0 mph';
+        renderHistoryList(batHistory, batRecords, () => '', '스윙 기록이 없습니다.');
+      });
+      batSimBtn.addEventListener('click', () => recordBat((75 + Math.random() * 55) / 3.6, 1100 + Math.random() * 700, 5 + Math.random() * 7));
 
-      let jumpRecords = [];
-      let jumpCountdownTimer = null;
-      let jumpPhase = 'idle'; // 'countdown' | 'armed' | 'inAir'
-      let lastPushTs = 0;
-      let takeoffTs = 0;
+      /* =========================
+         2. 점프력
+      ========================= */
+      const jumpHero = document.getElementById('jumpHero'), jumpStatus = document.getElementById('jumpStatus'), jumpVal = document.getElementById('jumpVal'), jumpSub = document.getElementById('jumpSub');
+      const jumpGBar = document.getElementById('jumpGBar'), jumpGVal = document.getElementById('jumpGVal');
+      const jumpStartBtn = document.getElementById('jumpStartBtn'), jumpResetBtn = document.getElementById('jumpResetBtn'), jumpSimBtn = document.getElementById('jumpSimBtn'), jumpHistory = document.getElementById('jumpHistory');
+      let jumpRecords = [], jumpPhase = 'idle', lastPushTs = 0, takeoffTs = 0;
 
       function recordJump(airSec) {
-        const heightCm = (0.125 * 9.81 * airSec * airSec) * 100;
-        if (heightCm < 3 || heightCm > 150) return;
-
-        const isNew = heightCm > best.jump;
-        if (isNew) {
-          best.jump = heightCm;
-          sumJump.textContent = heightCm.toFixed(1) + 'cm';
-          beep(660, 0.1, 'triangle', 0);
-          beep(880, 0.18, 'triangle', 0.11);
-        } else {
-          beep(587, 0.14, 'sine', 0);
-        }
-
-        jumpVal.textContent = heightCm.toFixed(1);
+        const cm = (0.125 * 9.81 * airSec * airSec) * 100;
+        if (cm < 3 || cm > 150) return;
+        const isNew = cm > best.jump;
+        if (isNew) { best.jump = cm; sumEls.jump.textContent = cm.toFixed(1) + 'cm'; beep(660, 0.1, 'triangle', 0); beep(880, 0.18, 'triangle', 0.11); }
+        else beep(587, 0.14);
+        jumpVal.textContent = cm.toFixed(1);
         jumpSub.textContent = `체공 시간: ${airSec.toFixed(3)}초 · 최고 기록: ${best.jump.toFixed(1)} cm`;
-        jumpHero.className = 'result-hero';
-        jumpStatus.textContent = isNew ? '🏆 신기록 달성!' : '점프 측정 완료!';
-
-        jumpRecords.push({
-          cm: heightCm,
-          air: airSec,
-          time: new Date().toTimeString().slice(0, 8)
-        });
-        renderHistoryList(jumpHistoryEl, jumpRecords, r => `${r.cm.toFixed(1)} cm (${r.air.toFixed(2)}s)`);
+        jumpHero.className = 'result-hero'; jumpStatus.textContent = isNew ? '🏆 신기록 달성!' : '점프 측정 완료!';
+        jumpRecords.push({ cm, air: airSec, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(jumpHistory, jumpRecords, r => `${r.cm.toFixed(1)} cm (${r.air.toFixed(2)}s)`);
       }
 
       jumpStartBtn.addEventListener('click', async () => {
-        if (activeMode === 'jump') {
-          stopAllModes();
-          jumpHero.className = 'result-hero';
-          jumpStatus.textContent = '중지됨';
-          return;
-        }
+        if (activeMode === 'jump') { stopAllModes(); jumpHero.className = 'result-hero'; jumpStatus.textContent = '중지됨'; return; }
         if (!(await ensureMotionPermission())) return;
-        stopAllModes();
-
-        activeMode = 'jump';
-        jumpPhase = 'countdown';
-        jumpStartBtn.textContent = '측정 중지';
-        jumpStartBtn.classList.add('stop');
-        jumpHero.className = 'result-hero state-wait';
-
-        let sec = 3;
-        jumpStatus.textContent = `준비하세요... ${sec}초 (주머니/가슴 고정)`;
-        beep(440, 0.08);
-
-        const tick = () => {
-          sec--;
-          if (sec > 0) {
-            jumpStatus.textContent = `준비하세요... ${sec}초`;
-            beep(440, 0.08);
-            jumpCountdownTimer = setTimeout(tick, 1000);
-          } else {
-            jumpPhase = 'armed';
-            lastPushTs = 0;
-            takeoffTs = 0;
-            jumpHero.className = 'result-hero state-armed';
-            jumpStatus.textContent = '🚀 점프하세요!';
-            beep(880, 0.16, 'triangle');
-            window.addEventListener('devicemotion', onDeviceMotion);
-          }
-        };
-        jumpCountdownTimer = setTimeout(tick, 1000);
+        stopAllModes(); activeMode = 'jump'; jumpPhase = 'countdown';
+        jumpStartBtn.textContent = '측정 중지'; jumpStartBtn.classList.add('stop');
+        startCountdown('jump', 3, jumpStatus, jumpHero, '주머니/가슴에 고정하세요...', () => {
+          jumpPhase = 'armed'; lastPushTs = 0; takeoffTs = 0;
+          jumpHero.className = 'result-hero state-armed'; jumpStatus.textContent = '🚀 점프하세요!';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
       });
-
       jumpResetBtn.addEventListener('click', () => {
-        best.jump = 0;
-        jumpRecords = [];
-        sumJump.textContent = '-';
-        jumpVal.textContent = '0.0';
-        jumpSub.textContent = '체공 시간: 0.000초 · 최고 기록: 0.0 cm';
-        renderHistoryList(jumpHistoryEl, jumpRecords, () => '');
+        best.jump = 0; jumpRecords = []; sumEls.jump.textContent = '-';
+        jumpVal.textContent = '0.0'; jumpSub.textContent = '체공 시간: 0.000초 · 최고 기록: 0.0 cm';
+        renderHistoryList(jumpHistory, jumpRecords, () => '');
       });
-
-      jumpSimBtn.addEventListener('click', () => {
-        const fakeAir = 0.35 + Math.random() * 0.38;
-        recordJump(fakeAir);
-      });
+      jumpSimBtn.addEventListener('click', () => recordJump(0.35 + Math.random() * 0.38));
 
       /* =========================
-         2. 반응속도 측정
+         3. 반응속도
       ========================= */
-      const reactHero = document.getElementById('reactHero');
-      const reactStatus = document.getElementById('reactStatus');
-      const reactVal = document.getElementById('reactVal');
-      const reactSub = document.getElementById('reactSub');
-      const reactStartBtn = document.getElementById('reactStartBtn');
-      const reactResetBtn = document.getElementById('reactResetBtn');
-      const reactSimBtn = document.getElementById('reactSimBtn');
-      const reactHistoryEl = document.getElementById('reactHistory');
-
-      let reactRecords = [];
-      let reactWaitTimer = null;
-      let reactPhase = 'idle'; // 'waiting' | 'go'
-      let reactGoTs = 0;
-
-      function getReactGrade(ms) {
-        if (ms < 190) return '🔥 초인적 반응';
-        if (ms < 250) return '⚡ 매우 빠름';
-        if (ms < 320) return '👍 보통';
-        return '🐢 조금 더 빠르게!';
-      }
+      const reactHero = document.getElementById('reactHero'), reactStatus = document.getElementById('reactStatus'), reactVal = document.getElementById('reactVal'), reactSub = document.getElementById('reactSub');
+      const reactStartBtn = document.getElementById('reactStartBtn'), reactResetBtn = document.getElementById('reactResetBtn'), reactSimBtn = document.getElementById('reactSimBtn'), reactHistory = document.getElementById('reactHistory');
+      let reactRecords = [], reactPhase = 'idle', reactGoTs = 0;
 
       function recordReaction(ms) {
         const isNew = ms < best.react;
-        if (isNew) {
-          best.react = ms;
-          sumReact.textContent = Math.round(ms) + 'ms';
-        }
+        if (isNew) { best.react = ms; sumEls.react.textContent = Math.round(ms) + 'ms'; }
+        const grade = ms < 190 ? '🔥 초인적' : ms < 250 ? '⚡ 빠름' : ms < 320 ? '👍 보통' : '🐢 노력 필요';
         reactVal.textContent = Math.round(ms);
-        reactSub.textContent = `등급: ${getReactGrade(ms)} · 최고: ${Math.round(best.react)} ms`;
-        reactHero.className = 'result-hero';
-        reactStatus.textContent = isNew ? '🏆 최고 반응속도!' : '측정 완료!';
-        beep(740, 0.12, 'sine');
-
-        reactRecords.push({
-          ms,
-          time: new Date().toTimeString().slice(0, 8)
-        });
-        renderHistoryList(reactHistoryEl, reactRecords, r => `${Math.round(r.ms)} ms`);
+        reactSub.textContent = `등급: ${grade} · 최고: ${Math.round(best.react)} ms`;
+        reactHero.className = 'result-hero'; reactStatus.textContent = isNew ? '🏆 최고 반응속도!' : '측정 완료!';
+        beep(740, 0.12);
+        reactRecords.push({ ms, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(reactHistory, reactRecords, r => `${Math.round(r.ms)} ms`);
       }
 
       reactStartBtn.addEventListener('click', async () => {
-        if (activeMode === 'react') {
-          stopAllModes();
-          reactHero.className = 'result-hero';
-          reactStatus.textContent = '중지됨';
-          return;
-        }
+        if (activeMode === 'react') { stopAllModes(); reactHero.className = 'result-hero'; reactStatus.textContent = '중지됨'; return; }
         if (!(await ensureMotionPermission())) return;
-        stopAllModes();
-
-        activeMode = 'react';
-        reactPhase = 'waiting';
-        reactStartBtn.textContent = '취소';
-        reactStartBtn.classList.add('stop');
-        reactHero.className = 'result-hero state-wait';
-        reactStatus.textContent = '움직이지 말고 기다리세요...';
-        reactVal.textContent = '...';
-
+        stopAllModes(); activeMode = 'react'; reactPhase = 'waiting';
+        reactStartBtn.textContent = '취소'; reactStartBtn.classList.add('stop');
+        reactHero.className = 'result-hero state-wait'; reactStatus.textContent = '움직이지 말고 기다리세요...'; reactVal.textContent = '...';
         window.addEventListener('devicemotion', onDeviceMotion);
-
-        const delay = 1500 + Math.random() * 2500;
         reactWaitTimer = setTimeout(() => {
           if (activeMode !== 'react') return;
-          reactPhase = 'go';
-          reactGoTs = performance.now();
-          reactHero.className = 'result-hero state-go';
-          reactStatus.textContent = '지금 움직이세요!! (GO!)';
+          reactPhase = 'go'; reactGoTs = performance.now();
+          reactHero.className = 'result-hero state-go'; reactStatus.textContent = '지금 움직이세요!! (GO!)';
           beep(1046, 0.18, 'square');
-        }, delay);
+        }, 1500 + Math.random() * 2500);
       });
-
       reactResetBtn.addEventListener('click', () => {
-        best.react = Infinity;
-        reactRecords = [];
-        sumReact.textContent = '-';
-        reactVal.textContent = '0';
-        reactSub.textContent = '등급: 측정 전 · 최고 기록: -';
-        renderHistoryList(reactHistoryEl, reactRecords, () => '');
+        best.react = Infinity; reactRecords = []; sumEls.react.textContent = '-';
+        reactVal.textContent = '0'; reactSub.textContent = '등급: 측정 전 · 최고 기록: -';
+        renderHistoryList(reactHistory, reactRecords, () => '');
       });
-
-      reactSimBtn.addEventListener('click', () => {
-        recordReaction(165 + Math.random() * 140);
-      });
+      reactSimBtn.addEventListener('click', () => recordReaction(165 + Math.random() * 140));
 
       /* =========================
-         3. 펀치 파워 측정
+         4. 펀치파워
       ========================= */
-      const punchHero = document.getElementById('punchHero');
-      const punchStatus = document.getElementById('punchStatus');
-      const punchVal = document.getElementById('punchVal');
-      const punchSub = document.getElementById('punchSub');
-      const punchGBar = document.getElementById('punchGBar');
-      const punchGVal = document.getElementById('punchGVal');
-      const punchStartBtn = document.getElementById('punchStartBtn');
-      const punchResetBtn = document.getElementById('punchResetBtn');
-      const punchSimBtn = document.getElementById('punchSimBtn');
-      const punchHistoryEl = document.getElementById('punchHistory');
-
-      let punchRecords = [];
-      let punchVel = 0;
-      let isPunching = false;
-      let punchPeakMs = 0;
-      let punchPeakG = 0;
-      let punchQuietTs = 0;
+      const punchHero = document.getElementById('punchHero'), punchStatus = document.getElementById('punchStatus'), punchVal = document.getElementById('punchVal'), punchSub = document.getElementById('punchSub');
+      const punchGBar = document.getElementById('punchGBar'), punchGVal = document.getElementById('punchGVal');
+      const punchStartBtn = document.getElementById('punchStartBtn'), punchResetBtn = document.getElementById('punchResetBtn'), punchSimBtn = document.getElementById('punchSimBtn'), punchHistory = document.getElementById('punchHistory');
+      let punchRecords = [], punchVel = 0, isPunching = false, punchPeakMs = 0, punchPeakG = 0, punchQuietTs = 0;
 
       function recordPunch(ms, g) {
-        const kmh = ms * 3.6;
-        if (kmh < 12) return;
-
+        const kmh = ms * 3.6; if (kmh < 12) return;
         const isNew = kmh > best.punch;
-        if (isNew) {
-          best.punch = kmh;
-          sumPunch.textContent = kmh.toFixed(0) + 'km/h';
-          beep(660, 0.1, 'triangle', 0);
-          beep(988, 0.18, 'triangle', 0.1);
-        } else {
-          beep(523, 0.12, 'sine');
-        }
-
+        if (isNew) { best.punch = kmh; sumEls.punch.textContent = kmh.toFixed(0) + 'km/h'; beep(660, 0.1, 'triangle', 0); beep(988, 0.18, 'triangle', 0.1); }
+        else beep(523, 0.12);
         punchVal.textContent = kmh.toFixed(1);
         punchSub.textContent = `최대 충격: ${g.toFixed(1)} G · 최고 기록: ${best.punch.toFixed(1)} km/h`;
-
-        punchRecords.push({
-          kmh,
-          g,
-          time: new Date().toTimeString().slice(0, 8)
-        });
-        renderHistoryList(punchHistoryEl, punchRecords, r => `${r.kmh.toFixed(1)} km/h (${r.g.toFixed(1)}G)`);
+        punchRecords.push({ kmh, g, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(punchHistory, punchRecords, r => `${r.kmh.toFixed(1)} km/h (${r.g.toFixed(1)}G)`);
       }
 
       punchStartBtn.addEventListener('click', async () => {
-        if (activeMode === 'punch') {
-          stopAllModes();
-          punchHero.className = 'result-hero';
-          punchStatus.textContent = '대기 중';
-          return;
-        }
+        if (activeMode === 'punch') { stopAllModes(); punchHero.className = 'result-hero'; punchStatus.textContent = '대기 중'; return; }
         if (!(await ensureMotionPermission())) return;
-        stopAllModes();
-
-        activeMode = 'punch';
-        punchVel = 0;
-        isPunching = false;
-        punchStartBtn.textContent = '측정 중지';
-        punchStartBtn.classList.add('stop');
-        punchHero.className = 'result-hero state-armed';
-        punchStatus.textContent = '측정 중 (펀치를 날리세요!)';
-        beep(587, 0.1);
-        window.addEventListener('devicemotion', onDeviceMotion);
+        stopAllModes(); activeMode = 'punch'; punchVel = 0; isPunching = false;
+        punchStartBtn.textContent = '측정 중지'; punchStartBtn.classList.add('stop');
+        punchHero.className = 'result-hero state-armed'; punchStatus.textContent = '측정 중 (펀치를 날리세요!)';
+        beep(587, 0.1); window.addEventListener('devicemotion', onDeviceMotion);
       });
-
       punchResetBtn.addEventListener('click', () => {
-        best.punch = 0;
-        punchRecords = [];
-        sumPunch.textContent = '-';
-        punchVal.textContent = '0.0';
-        punchSub.textContent = '최대 충격: 0.0 G · 최고 기록: 0.0 km/h';
-        renderHistoryList(punchHistoryEl, punchRecords, () => '');
+        best.punch = 0; punchRecords = []; sumEls.punch.textContent = '-';
+        punchVal.textContent = '0.0'; punchSub.textContent = '최대 충격: 0.0 G · 최고 기록: 0.0 km/h';
+        renderHistoryList(punchHistory, punchRecords, () => '');
       });
-
-      punchSimBtn.addEventListener('click', () => {
-        recordPunch((30 + Math.random() * 45) / 3.6, 5 + Math.random() * 10);
-      });
+      punchSimBtn.addEventListener('click', () => recordPunch((30 + Math.random() * 45) / 3.6, 5 + Math.random() * 10));
 
       /* =========================
-         4. 균형 감각 측정
+         5. 균형감각
       ========================= */
-      const balanceHero = document.getElementById('balanceHero');
-      const balanceStatus = document.getElementById('balanceStatus');
-      const balanceVal = document.getElementById('balanceVal');
-      const balanceSub = document.getElementById('balanceSub');
-      const balBar = document.getElementById('balBar');
-      const balDegVal = document.getElementById('balDegVal');
-      const balStartBtn = document.getElementById('balStartBtn');
-      const balResetBtn = document.getElementById('balResetBtn');
-      const balSimBtn = document.getElementById('balSimBtn');
-      const balHistoryEl = document.getElementById('balHistory');
-
-      let balRecords = [];
-      let balCountdownTimer = null;
-      let balPhase = 'idle'; // 'countdown' | 'measuring'
-      let balStartTs = 0;
-      let balSamples = 0;
-      let balDegSum = 0;
-      let balGSum = 0;
+      const balanceHero = document.getElementById('balanceHero'), balanceStatus = document.getElementById('balanceStatus'), balanceVal = document.getElementById('balanceVal'), balanceSub = document.getElementById('balanceSub');
+      const balBar = document.getElementById('balBar'), balDegVal = document.getElementById('balDegVal');
+      const balStartBtn = document.getElementById('balStartBtn'), balResetBtn = document.getElementById('balResetBtn'), balSimBtn = document.getElementById('balSimBtn'), balHistory = document.getElementById('balHistory');
+      let balRecords = [], balPhase = 'idle', balStartTs = 0, balSamples = 0, balDegSum = 0, balGSum = 0;
 
       function finishBalance(avgDeg, avgG) {
-        const penalty = avgDeg * 1.45 + avgG * 75;
-        const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
-
+        const score = Math.max(0, Math.min(100, Math.round(100 - (avgDeg * 1.45 + avgG * 75))));
         const isNew = score > best.balance;
-        if (isNew) {
-          best.balance = score;
-          sumBalance.textContent = score + '점';
-        }
-
+        if (isNew) { best.balance = score; sumEls.balance.textContent = score + '점'; }
         balanceVal.textContent = score;
         balanceSub.textContent = `평균 흔들림: ${avgDeg.toFixed(1)} °/s · 최고: ${best.balance}점`;
-        balanceHero.className = 'result-hero';
-        balanceStatus.textContent = isNew ? '🏆 최고 균형 점수!' : '10초 측정 완료!';
-        beep(784, 0.12, 'triangle', 0);
-        beep(1046, 0.2, 'triangle', 0.12);
-
-        balRecords.push({
-          score,
-          avgDeg,
-          time: new Date().toTimeString().slice(0, 8)
-        });
-        renderHistoryList(balHistoryEl, balRecords, r => `${r.score}점 (${r.avgDeg.toFixed(1)}°/s)`);
+        balanceHero.className = 'result-hero'; balanceStatus.textContent = isNew ? '🏆 최고 균형 점수!' : '10초 측정 완료!';
+        beep(784, 0.12, 'triangle', 0); beep(1046, 0.2, 'triangle', 0.12);
+        balRecords.push({ score, avgDeg, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(balHistory, balRecords, r => `${r.score}점 (${r.avgDeg.toFixed(1)}°/s)`);
       }
 
       balStartBtn.addEventListener('click', async () => {
-        if (activeMode === 'balance') {
+        if (activeMode === 'balance') { stopAllModes(); balanceHero.className = 'result-hero'; balanceStatus.textContent = '중지됨'; return; }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes(); activeMode = 'balance'; balPhase = 'countdown';
+        balStartBtn.textContent = '측정 중지'; balStartBtn.classList.add('stop');
+        startCountdown('balance', 3, balanceStatus, balanceHero, '한 발로 서서 자세를 잡으세요...', () => {
+          balPhase = 'measuring'; balStartTs = performance.now(); balSamples = 0; balDegSum = 0; balGSum = 0;
+          balanceHero.className = 'result-hero state-armed'; balanceStatus.textContent = '🧘 버티세요! (10초 측정 중)';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
+      });
+      balResetBtn.addEventListener('click', () => {
+        best.balance = 0; balRecords = []; sumEls.balance.textContent = '-';
+        balanceVal.textContent = '0'; balanceSub.textContent = '남은 시간: 10.0초 · 평균 흔들림: -';
+        renderHistoryList(balHistory, balRecords, () => '');
+      });
+      balSimBtn.addEventListener('click', () => finishBalance(4 + Math.random() * 25, 0.04 + Math.random() * 0.15));
+
+      /* =========================
+         6. 폭풍스텝
+      ========================= */
+      const feetHero = document.getElementById('feetHero'), feetStatus = document.getElementById('feetStatus'), feetVal = document.getElementById('feetVal'), feetSub = document.getElementById('feetSub');
+      const feetBar = document.getElementById('feetBar'), feetGVal = document.getElementById('feetGVal');
+      const feetStartBtn = document.getElementById('feetStartBtn'), feetResetBtn = document.getElementById('feetResetBtn'), feetSimBtn = document.getElementById('feetSimBtn'), feetHistory = document.getElementById('feetHistory');
+      let feetRecords = [], feetPhase = 'idle', feetStartTs = 0, feetCount = 0, feetArmed = true, lastStepTs = 0;
+
+      function finishFeet(steps) {
+        const hz = steps / 10;
+        const isNew = steps > best.feet;
+        if (isNew) { best.feet = steps; sumEls.feet.textContent = steps + '회'; }
+        feetVal.textContent = steps;
+        feetSub.textContent = `초당 속도: ${hz.toFixed(1)} Hz · 최고 기록: ${best.feet}회`;
+        feetHero.className = 'result-hero'; feetStatus.textContent = isNew ? '🏆 최고 스텝 기록!' : '10초 폭풍스텝 완료!';
+        beep(784, 0.12, 'triangle', 0); beep(1046, 0.2, 'triangle', 0.12);
+        feetRecords.push({ steps, hz, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(feetHistory, feetRecords, r => `${r.steps}스텝 (${r.hz.toFixed(1)} Hz)`);
+      }
+
+      feetStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'feet') { stopAllModes(); feetHero.className = 'result-hero'; feetStatus.textContent = '중지됨'; return; }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes(); activeMode = 'feet'; feetPhase = 'countdown';
+        feetStartBtn.textContent = '측정 중지'; feetStartBtn.classList.add('stop');
+        startCountdown('feet', 3, feetStatus, feetHero, '주머니/손에 고정하세요...', () => {
+          feetPhase = 'measuring'; feetStartTs = performance.now(); feetCount = 0; feetArmed = true; lastStepTs = 0;
+          feetVal.textContent = '0'; feetHero.className = 'result-hero state-go'; feetStatus.textContent = '🏃 빠르게 발을 구르세요! (10초)';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
+      });
+      feetResetBtn.addEventListener('click', () => {
+        best.feet = 0; feetRecords = []; sumEls.feet.textContent = '-';
+        feetVal.textContent = '0'; feetSub.textContent = '남은 시간: 10.0초 · 초당 속도: 0.0 Hz · 최고: 0회';
+        renderHistoryList(feetHistory, feetRecords, () => '');
+      });
+      feetSimBtn.addEventListener('click', () => finishFeet(40 + Math.floor(Math.random() * 45)));
+
+      /* =========================
+         7. 30초 스쿼트
+      ========================= */
+      const squatHero = document.getElementById('squatHero'), squatStatus = document.getElementById('squatStatus'), squatVal = document.getElementById('squatVal'), squatSub = document.getElementById('squatSub');
+      const squatBar = document.getElementById('squatBar'), squatGVal = document.getElementById('squatGVal');
+      const squatStartBtn = document.getElementById('squatStartBtn'), squatResetBtn = document.getElementById('squatResetBtn'), squatSimBtn = document.getElementById('squatSimBtn'), squatHistory = document.getElementById('squatHistory');
+      let squatRecords = [], squatPhase = 'idle', squatStartTs = 0, squatCount = 0, squatState = 'UP', squatSmoothG = 1.0, squatDownTs = 0, lastSquatTs = 0;
+
+      function finishSquat(reps) {
+        const isNew = reps > best.squat;
+        if (isNew) { best.squat = reps; sumEls.squat.textContent = reps + '회'; }
+        squatVal.textContent = reps;
+        squatSub.textContent = `30초 완료 · 최고 기록: ${best.squat}회`;
+        squatHero.className = 'result-hero'; squatStatus.textContent = isNew ? '🏆 최고 스쿼트 기록!' : '30초 스쿼트 완료!';
+        beep(784, 0.12, 'triangle', 0); beep(1046, 0.22, 'triangle', 0.12);
+        squatRecords.push({ reps, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(squatHistory, squatRecords, r => `${r.reps}회`);
+      }
+
+      squatStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'squat') { stopAllModes(); squatHero.className = 'result-hero'; squatStatus.textContent = '중지됨'; return; }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes(); activeMode = 'squat'; squatPhase = 'countdown';
+        squatStartBtn.textContent = '측정 중지'; squatStartBtn.classList.add('stop');
+        startCountdown('squat', 3, squatStatus, squatHero, '폰을 가슴 앞에 고정하세요...', () => {
+          squatPhase = 'measuring'; squatStartTs = performance.now(); squatCount = 0; squatState = 'UP'; squatSmoothG = 1.0; squatDownTs = 0; lastSquatTs = 0;
+          squatVal.textContent = '0'; squatHero.className = 'result-hero state-armed'; squatStatus.textContent = '🏋️ 스쿼트 시작! (30초)';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
+      });
+      squatResetBtn.addEventListener('click', () => {
+        best.squat = 0; squatRecords = []; sumEls.squat.textContent = '-';
+        squatVal.textContent = '0'; squatSub.textContent = '남은 시간: 30.0초 · 최고 기록: 0회';
+        renderHistoryList(squatHistory, squatRecords, () => '');
+      });
+      squatSimBtn.addEventListener('click', () => finishSquat(15 + Math.floor(Math.random() * 20)));
+
+      /* =========================
+         8. 팔 뻗기 정밀도
+      ========================= */
+      const aimHero = document.getElementById('aimHero'), aimStatus = document.getElementById('aimStatus'), aimVal = document.getElementById('aimVal'), aimSub = document.getElementById('aimSub');
+      const aimBar = document.getElementById('aimBar'), aimDegVal = document.getElementById('aimDegVal');
+      const aimStartBtn = document.getElementById('aimStartBtn'), aimResetBtn = document.getElementById('aimResetBtn'), aimSimBtn = document.getElementById('aimSimBtn'), aimHistory = document.getElementById('aimHistory');
+      let aimRecords = [], aimPhase = 'idle', aimStartTs = 0, aimSamples = 0, aimDegSum = 0, aimGSum = 0;
+
+      function finishAim(avgDeg, avgG) {
+        const score = Math.max(0, Math.min(100, Math.round(100 - (avgDeg * 2.0 + avgG * 140))));
+        const isNew = score > best.aim;
+        if (isNew) { best.aim = score; sumEls.aim.textContent = score + '점'; }
+        aimVal.textContent = score;
+        aimSub.textContent = `평균 흔들림: ${avgDeg.toFixed(1)} °/s · 최고: ${best.aim}점`;
+        aimHero.className = 'result-hero'; aimStatus.textContent = isNew ? '🎯 스나이퍼 신기록!' : '10초 정밀도 완료!';
+        beep(784, 0.12, 'triangle', 0); beep(1046, 0.2, 'triangle', 0.12);
+        aimRecords.push({ score, avgDeg, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(aimHistory, aimRecords, r => `${r.score}점 (${r.avgDeg.toFixed(1)}°/s)`);
+      }
+
+      aimStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'aim') { stopAllModes(); aimHero.className = 'result-hero'; aimStatus.textContent = '중지됨'; return; }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes(); activeMode = 'aim'; aimPhase = 'countdown';
+        aimStartBtn.textContent = '측정 중지'; aimStartBtn.classList.add('stop');
+        startCountdown('aim', 3, aimStatus, aimHero, '팔을 앞으로 쭉 뻗으세요...', () => {
+          aimPhase = 'measuring'; aimStartTs = performance.now(); aimSamples = 0; aimDegSum = 0; aimGSum = 0;
+          aimHero.className = 'result-hero state-armed'; aimStatus.textContent = '🎯 흔들리지 말고 버티세요! (10초)';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
+      });
+      aimResetBtn.addEventListener('click', () => {
+        best.aim = 0; aimRecords = []; sumEls.aim.textContent = '-';
+        aimVal.textContent = '0'; aimSub.textContent = '남은 시간: 10.0초 · 최고 기록: 0점';
+        renderHistoryList(aimHistory, aimRecords, () => '');
+      });
+      aimSimBtn.addEventListener('click', () => finishAim(2 + Math.random() * 16, 0.02 + Math.random() * 0.1));
+
+      /* =========================
+         9. 관절 가동범위 (ROM)
+      ========================= */
+      const romPreset = document.getElementById('romPreset');
+      const romHero = document.getElementById('romHero'), romStatus = document.getElementById('romStatus'), romVal = document.getElementById('romVal'), romCurrTxt = document.getElementById('romCurrTxt'), romSub = document.getElementById('romSub');
+      const romPeakArc = document.getElementById('romPeakArc'), romCurrArc = document.getElementById('romCurrArc');
+      const romStartBtn = document.getElementById('romStartBtn'), romResetBtn = document.getElementById('romResetBtn'), romSimBtn = document.getElementById('romSimBtn'), romHistory = document.getElementById('romHistory');
+
+      let romRecords = [];
+      let romPhase = 'idle'; // 'countdown' | 'calibrating' | 'measuring'
+      let romBaseVec = null, romCalibSamples = [], romSmoothVec = null, romPeakDeg = 0, romCurrDeg = 0;
+
+      function arcPath(deg) {
+        const clamped = Math.max(0, Math.min(180, deg));
+        const rad = (180 - clamped) * (Math.PI / 180);
+        const cx = 105, cy = 105, r = 90;
+        const x = cx + r * Math.cos(rad);
+        const y = cy - r * Math.sin(rad);
+        return `M 15 105 A 90 90 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+
+      function updateRomArcs(curr, peak) {
+        romCurrArc.setAttribute('d', arcPath(curr));
+        romPeakArc.setAttribute('d', arcPath(peak));
+      }
+
+      function finishRom(peakDeg) {
+        if (peakDeg < 5) return;
+        const presetLabel = romPreset.options[romPreset.selectedIndex].text.split(' (')[0];
+        const isNew = peakDeg > best.rom;
+        if (isNew) {
+          best.rom = peakDeg;
+          sumEls.rom.textContent = peakDeg.toFixed(0) + '°';
+          beep(660, 0.1, 'triangle', 0); beep(988, 0.18, 'triangle', 0.1);
+        } else beep(587, 0.12);
+        romVal.textContent = peakDeg.toFixed(1) + '°';
+        romSub.textContent = `최고 기록: ${best.rom.toFixed(1)}°`;
+        romHero.className = 'result-hero';
+        romStatus.textContent = isNew ? '🏆 최대 가동범위 갱신!' : '측정 완료 및 저장됨';
+        romRecords.push({ deg: peakDeg, part: presetLabel, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(romHistory, romRecords, r => `${r.part}: ${r.deg.toFixed(1)}°`);
+      }
+
+      romStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'rom') {
+          const finalPeak = romPeakDeg;
           stopAllModes();
-          balanceHero.className = 'result-hero';
-          balanceStatus.textContent = '중지됨';
+          if (romPhase === 'measuring') finishRom(finalPeak);
+          else { romHero.className = 'result-hero'; romStatus.textContent = '취소됨'; }
+          romPhase = 'idle';
           return;
         }
         if (!(await ensureMotionPermission())) return;
         stopAllModes();
+        activeMode = 'rom'; romPhase = 'countdown';
+        romPeakDeg = 0; romCurrDeg = 0; romBaseVec = null; romCalibSamples = []; romSmoothVec = null;
+        updateRomArcs(0, 0);
+        romVal.textContent = '0.0°'; romCurrTxt.textContent = '0.0°';
+        romStartBtn.textContent = '측정 완료 & 기록 저장';
+        romStartBtn.classList.add('stop');
 
-        activeMode = 'balance';
-        balPhase = 'countdown';
-        balStartBtn.textContent = '측정 중지';
-        balStartBtn.classList.add('stop');
-        balanceHero.className = 'result-hero state-wait';
-
-        let sec = 3;
-        balanceStatus.textContent = `한 발을 들고 자세를 잡으세요... ${sec}초`;
-        beep(440, 0.08);
-
-        const tick = () => {
-          sec--;
-          if (sec > 0) {
-            balanceStatus.textContent = `한 발을 들고 자세를 잡으세요... ${sec}초`;
-            beep(440, 0.08);
-            balCountdownTimer = setTimeout(tick, 1000);
-          } else {
-            balPhase = 'measuring';
-            balStartTs = performance.now();
-            balSamples = 0;
-            balDegSum = 0;
-            balGSum = 0;
-            balanceHero.className = 'result-hero state-armed';
-            balanceStatus.textContent = '🧘 버티세요! (10초 측정 중)';
-            beep(880, 0.15, 'triangle');
-            window.addEventListener('devicemotion', onDeviceMotion);
-          }
-        };
-        balCountdownTimer = setTimeout(tick, 1000);
+        startCountdown('rom', 2, romStatus, romHero, '시작 자세(0°)로 가만히 계세요...', () => {
+          romPhase = 'calibrating';
+          romStatus.textContent = '0° 기준 잡는 중...';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
       });
 
-      balResetBtn.addEventListener('click', () => {
-        best.balance = 0;
-        balRecords = [];
-        sumBalance.textContent = '-';
-        balanceVal.textContent = '0';
-        balanceSub.textContent = '남은 시간: 10.0초 · 평균 흔들림: -';
-        renderHistoryList(balHistoryEl, balRecords, () => '');
+      romResetBtn.addEventListener('click', () => {
+        best.rom = 0; romRecords = []; sumEls.rom.textContent = '-';
+        romVal.textContent = '0.0°'; romCurrTxt.textContent = '0.0°'; romSub.textContent = '최고 기록: 0.0°';
+        updateRomArcs(0, 0);
+        renderHistoryList(romHistory, romRecords, () => '');
       });
-
-      balSimBtn.addEventListener('click', () => {
-        finishBalance(4 + Math.random() * 25, 0.04 + Math.random() * 0.15);
+      romSimBtn.addEventListener('click', () => {
+        const d = 75 + Math.random() * 95;
+        updateRomArcs(d * 0.7, d);
+        romCurrTxt.textContent = (d * 0.7).toFixed(1) + '°';
+        finishRom(d);
       });
 
       /* =========================
-         공통 모션 센서 핸들러
+         10. 회전 가동범위 (Twist ROM)
+      ========================= */
+      const twistPreset = document.getElementById('twistPreset');
+      const twistHero = document.getElementById('twistHero'), twistStatus = document.getElementById('twistStatus'), twistVal = document.getElementById('twistVal'), twistCurrTxt = document.getElementById('twistCurrTxt'), twistSub = document.getElementById('twistSub');
+      const twistFill = document.getElementById('twistFill');
+      const twistStartBtn = document.getElementById('twistStartBtn'), twistResetBtn = document.getElementById('twistResetBtn'), twistSimBtn = document.getElementById('twistSimBtn'), twistHistory = document.getElementById('twistHistory');
+
+      let twistRecords = [], twistPhase = 'idle';
+      let twistGravAxis = null, twistCalib = [], twistAngle = 0, twistMin = 0, twistMax = 0;
+
+      function updateTwistGauge(angleDeg) {
+        const clamped = Math.max(-120, Math.min(120, angleDeg));
+        const pct = (Math.abs(clamped) / 120) * 50;
+        if (clamped >= 0) {
+          twistFill.style.left = '50%';
+          twistFill.style.width = pct + '%';
+        } else {
+          twistFill.style.left = (50 - pct) + '%';
+          twistFill.style.width = pct + '%';
+        }
+      }
+
+      function finishTwist(minDeg, maxDeg) {
+        const total = Math.round(Math.abs(minDeg) + Math.abs(maxDeg));
+        if (total < 10) return;
+        const presetLabel = twistPreset.options[twistPreset.selectedIndex].text.split(' (')[0];
+        const isNew = total > best.twist;
+        if (isNew) {
+          best.twist = total;
+          sumEls.twist.textContent = total + '°';
+          beep(660, 0.1, 'triangle', 0); beep(988, 0.18, 'triangle', 0.1);
+        } else beep(587, 0.12);
+        twistVal.textContent = total + '°';
+        twistSub.textContent = `좌/우 최대: ${Math.round(Math.abs(minDeg))}° / ${Math.round(Math.abs(maxDeg))}° · 최고 범위: ${best.twist}°`;
+        twistHero.className = 'result-hero';
+        twistStatus.textContent = isNew ? '🏆 최대 회전 범위 갱신!' : '회전 측정 완료!';
+        twistRecords.push({ total, l: Math.abs(minDeg), r: Math.abs(maxDeg), part: presetLabel, time: new Date().toTimeString().slice(0, 8) });
+        renderHistoryList(twistHistory, twistRecords, r => `${r.part}: ${r.total}° (${Math.round(r.l)}°/${Math.round(r.r)}°)`);
+      }
+
+      twistStartBtn.addEventListener('click', async () => {
+        if (activeMode === 'twist') {
+          const minD = twistMin, maxD = twistMax;
+          stopAllModes();
+          if (twistPhase === 'measuring') finishTwist(minD, maxD);
+          else { twistHero.className = 'result-hero'; twistStatus.textContent = '취소됨'; }
+          twistPhase = 'idle';
+          return;
+        }
+        if (!(await ensureMotionPermission())) return;
+        stopAllModes();
+        activeMode = 'twist'; twistPhase = 'countdown';
+        twistAngle = 0; twistMin = 0; twistMax = 0; twistGravAxis = null; twistCalib = [];
+        updateTwistGauge(0);
+        twistVal.textContent = '0°'; twistCurrTxt.textContent = '0°';
+        twistStartBtn.textContent = '측정 완료 & 기록 저장';
+        twistStartBtn.classList.add('stop');
+
+        startCountdown('twist', 2, twistStatus, twistHero, '정면(0°)을 보고 고정하세요...', () => {
+          twistPhase = 'calibrating';
+          twistStatus.textContent = '정면 기준축 설정 중...';
+          window.addEventListener('devicemotion', onDeviceMotion);
+        });
+      });
+
+      twistResetBtn.addEventListener('click', () => {
+        best.twist = 0; twistRecords = []; sumEls.twist.textContent = '-';
+        twistVal.textContent = '0°'; twistCurrTxt.textContent = '0°'; twistSub.textContent = '좌: 0° · 우: 0° · 최고 범위: 0°';
+        updateTwistGauge(0);
+        renderHistoryList(twistHistory, twistRecords, () => '');
+      });
+      twistSimBtn.addEventListener('click', () => {
+        const l = 45 + Math.random() * 40, r = 45 + Math.random() * 40;
+        updateTwistGauge(r - l);
+        finishTwist(-l, r);
+      });
+
+      /* =========================
+         공통 센서 핸들러
       ========================= */
       function onDeviceMotion(e) {
         const now = performance.now();
         const dt = lastTs ? Math.min(0.05, Math.max(0.002, (now - lastTs) / 1000)) : 0.016;
         lastTs = now;
 
-        // 총 중력 포함 가속도 (G)
         const accG = e.accelerationIncludingGravity;
-        let totalG = 1.0;
-        let linX = 0, linY = 0, linZ = 0;
+        let gx = 0, gy = 0, gz = 9.81, totalG = 1.0, linX = 0, linY = 0, linZ = 0;
 
         if (accG && accG.x !== null) {
-          totalG = Math.hypot(accG.x, accG.y, accG.z) / 9.81;
+          gx = accG.x; gy = accG.y; gz = accG.z;
+          totalG = Math.hypot(gx, gy, gz) / 9.81;
           const alpha = 0.8;
-          gravEst.x = alpha * gravEst.x + (1 - alpha) * accG.x;
-          gravEst.y = alpha * gravEst.y + (1 - alpha) * accG.y;
-          gravEst.z = alpha * gravEst.z + (1 - alpha) * accG.z;
-          linX = accG.x - gravEst.x;
-          linY = accG.y - gravEst.y;
-          linZ = accG.z - gravEst.z;
+          gravEst.x = alpha * gravEst.x + (1 - alpha) * gx;
+          gravEst.y = alpha * gravEst.y + (1 - alpha) * gy;
+          gravEst.z = alpha * gravEst.z + (1 - alpha) * gz;
+          linX = gx - gravEst.x; linY = gy - gravEst.y; linZ = gz - gravEst.z;
         }
 
-        // 선형 가속도 (중력 제거)
         const acc = e.acceleration;
         if (acc && acc.x !== null) {
-          linX = acc.x;
-          linY = acc.y;
-          linZ = acc.z;
+          linX = acc.x; linY = acc.y; linZ = acc.z;
         }
         const linAccelMs2 = Math.hypot(linX, linY, linZ);
         const linG = linAccelMs2 / 9.81;
 
-        // 자이로 회전 속도 (deg/s)
         const rot = e.rotationRate;
-        const degPerSec = rot ? Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0) : 0;
+        const hasGyro = !!(rot && (rot.alpha !== null || rot.beta !== null || rot.gamma !== null));
+        const rAlpha = rot ? (rot.alpha || 0) : 0;
+        const rBeta = rot ? (rot.beta || 0) : 0;
+        const rGamma = rot ? (rot.gamma || 0) : 0;
+        const degPerSec = hasGyro ? Math.hypot(rAlpha, rBeta, rGamma) : 0;
+        const radPerSec = degPerSec * (Math.PI / 180);
 
-        /* --- 1. 점프 모드 --- */
-        if (activeMode === 'jump') {
-          jumpGBar.style.width = Math.min(100, (totalG / 4) * 100) + '%';
-          jumpGVal.textContent = totalG.toFixed(1) + ' G';
+        // 1. 배트 스피드
+        if (activeMode === 'bat') {
+          batSensorInfo.textContent = hasGyro ? '자이로 + 가속도 활성' : '가속도 센서 활성';
+          batGyroBar.style.width = Math.min(100, (degPerSec / 2000) * 100) + '%';
+          batGyroVal.textContent = Math.round(degPerSec) + ' °/s';
+          batAccelBar.style.width = Math.min(100, (linG / 15) * 100) + '%';
+          batAccelVal.textContent = linG.toFixed(1) + ' G';
 
-          if (jumpPhase === 'armed') {
-            if (totalG > 1.35) {
-              lastPushTs = now;
+          if (linAccelMs2 > 3.0) batHandVel = batHandVel * Math.exp(-dt * 1.8) + linAccelMs2 * dt * 0.85;
+          else batHandVel *= Math.exp(-dt * 8.0);
+
+          const leverArm = parseFloat(batLength.value);
+          const speedMs = hasGyro ? (radPerSec * leverArm + batHandVel) : batHandVel * (1 + leverArm * 2.2);
+          const fast = (hasGyro && radPerSec > 6.5) || linG > 2.6;
+
+          if (fast) {
+            if (!isBatSwinging) {
+              isBatSwinging = true; batPeakMs = 0; batPeakDeg = 0; batPeakG = 0;
+              batBadge.className = 'badge swinging'; batBadge.textContent = '스윙 감지 중!';
             }
-            // 직전에 도약(1.35G 이상)이 있었고, 현재 무중력 상태(< 0.48G) 진입 시 이륙으로 판정
-            if (totalG < 0.48 && (now - lastPushTs < 450)) {
-              jumpPhase = 'inAir';
-              takeoffTs = now;
-              jumpStatus.textContent = '체공 중...';
-            }
-          } else if (jumpPhase === 'inAir') {
-            const elapsed = (now - takeoffTs) / 1000;
-            // 착지 충격 감지 (1.65G 이상) 또는 안전 타임아웃
-            if (totalG > 1.65 && elapsed > 0.14) {
-              jumpPhase = 'armed';
-              lastPushTs = 0;
-              recordJump(elapsed);
-            } else if (elapsed > 1.3) {
-              // 오작동 리셋
-              jumpPhase = 'armed';
-              jumpStatus.textContent = '🚀 다시 점프하세요!';
+            batQuietTs = 0;
+            if (speedMs > batPeakMs) batPeakMs = speedMs;
+            if (degPerSec > batPeakDeg) batPeakDeg = degPerSec;
+            if (linG > batPeakG) batPeakG = linG;
+          } else if (isBatSwinging) {
+            if (!batQuietTs) batQuietTs = now;
+            else if (now - batQuietTs >= 280) {
+              isBatSwinging = false; batQuietTs = 0; batHandVel = 0;
+              batBadge.className = 'badge active'; batBadge.textContent = '측정 중 (스윙하세요)';
+              recordBat(batPeakMs, batPeakDeg, batPeakG);
             }
           }
         }
 
-        /* --- 2. 반응속도 모드 --- */
+        // 2. 점프력
+        else if (activeMode === 'jump') {
+          jumpGBar.style.width = Math.min(100, (totalG / 4) * 100) + '%';
+          jumpGVal.textContent = totalG.toFixed(1) + ' G';
+          if (jumpPhase === 'armed') {
+            if (totalG > 1.35) lastPushTs = now;
+            if (totalG < 0.48 && (now - lastPushTs < 450)) { jumpPhase = 'inAir'; takeoffTs = now; jumpStatus.textContent = '체공 중...'; }
+          } else if (jumpPhase === 'inAir') {
+            const elapsed = (now - takeoffTs) / 1000;
+            if (totalG > 1.65 && elapsed > 0.14) { jumpPhase = 'armed'; lastPushTs = 0; recordJump(elapsed); }
+            else if (elapsed > 1.3) { jumpPhase = 'armed'; jumpStatus.textContent = '🚀 다시 점프하세요!'; }
+          }
+        }
+
+        // 3. 반응속도
         else if (activeMode === 'react') {
           if (reactPhase === 'waiting') {
-            // 부정 출발 감지
             if (linG > 0.7 || degPerSec > 160) {
               stopAllModes();
               reactHero.className = 'result-hero state-wait';
@@ -1021,64 +1450,157 @@
             }
           } else if (reactPhase === 'go') {
             if (linG > 0.85 || degPerSec > 180) {
-              const reactionMs = now - reactGoTs;
-              stopAllModes();
-              recordReaction(reactionMs);
+              const ms = now - reactGoTs; stopAllModes(); recordReaction(ms);
             }
           }
         }
 
-        /* --- 3. 펀치 모드 --- */
+        // 4. 펀치파워
         else if (activeMode === 'punch') {
           punchGBar.style.width = Math.min(100, (linG / 15) * 100) + '%';
           punchGVal.textContent = linG.toFixed(1) + ' G';
-
-          if (linAccelMs2 > 3.0) {
-            punchVel = punchVel * Math.exp(-dt * 1.8) + linAccelMs2 * dt * 0.9;
-          } else {
-            punchVel *= Math.exp(-dt * 8.0);
-          }
+          if (linAccelMs2 > 3.0) punchVel = punchVel * Math.exp(-dt * 1.8) + linAccelMs2 * dt * 0.9;
+          else punchVel *= Math.exp(-dt * 8.0);
 
           if (linG > 2.5) {
-            if (!isPunching) {
-              isPunching = true;
-              punchPeakMs = 0;
-              punchPeakG = 0;
-              punchStatus.textContent = '타격 감지!';
-            }
+            if (!isPunching) { isPunching = true; punchPeakMs = 0; punchPeakG = 0; punchStatus.textContent = '타격 감지!'; }
             punchQuietTs = 0;
             if (punchVel > punchPeakMs) punchPeakMs = punchVel;
             if (linG > punchPeakG) punchPeakG = linG;
           } else if (isPunching) {
             if (!punchQuietTs) punchQuietTs = now;
             else if (now - punchQuietTs > 250) {
-              isPunching = false;
-              punchQuietTs = 0;
-              punchVel = 0;
+              isPunching = false; punchQuietTs = 0; punchVel = 0;
               punchStatus.textContent = '측정 중 (펀치를 날리세요!)';
               recordPunch(punchPeakMs, punchPeakG);
             }
           }
         }
 
-        /* --- 4. 균형감각 모드 --- */
+        // 5. 균형감각
         else if (activeMode === 'balance' && balPhase === 'measuring') {
-          const elapsed = (now - balStartTs) / 1000;
-          const remain = Math.max(0, 10 - elapsed);
-
-          balSamples++;
-          balDegSum += degPerSec;
-          balGSum += linG;
-
+          const remain = Math.max(0, 10 - (now - balStartTs) / 1000);
+          balSamples++; balDegSum += degPerSec; balGSum += linG;
           balBar.style.width = Math.min(100, (degPerSec / 60) * 100) + '%';
           balDegVal.textContent = Math.round(degPerSec) + ' °/s';
           balanceSub.textContent = `남은 시간: ${remain.toFixed(1)}초`;
+          if (remain <= 0) {
+            const avgD = balDegSum / Math.max(1, balSamples), avgG = balGSum / Math.max(1, balSamples);
+            stopAllModes(); finishBalance(avgD, avgG);
+          }
+        }
 
-          if (elapsed >= 10) {
-            const avgDeg = balDegSum / Math.max(1, balSamples);
-            const avgG = balGSum / Math.max(1, balSamples);
-            stopAllModes();
-            finishBalance(avgDeg, avgG);
+        // 6. 폭풍스텝
+        else if (activeMode === 'feet' && feetPhase === 'measuring') {
+          const elapsed = (now - feetStartTs) / 1000;
+          const remain = Math.max(0, 10 - elapsed);
+          feetBar.style.width = Math.min(100, (totalG / 4) * 100) + '%';
+          feetGVal.textContent = totalG.toFixed(1) + ' G';
+          if (feetArmed && totalG > 1.45 && (now - lastStepTs > 80)) {
+            feetCount++; feetArmed = false; lastStepTs = now; feetVal.textContent = feetCount;
+            beep(920, 0.03, 'sine', 0, 0.06);
+          } else if (!feetArmed && totalG < 1.15) feetArmed = true;
+          feetSub.textContent = `남은 시간: ${remain.toFixed(1)}초 · 속도: ${(feetCount / Math.max(0.2, elapsed)).toFixed(1)} Hz`;
+          if (remain <= 0) { const t = feetCount; stopAllModes(); finishFeet(t); }
+        }
+
+        // 7. 30초 스쿼트
+        else if (activeMode === 'squat' && squatPhase === 'measuring') {
+          const remain = Math.max(0, 30 - (now - squatStartTs) / 1000);
+          squatSmoothG = 0.72 * squatSmoothG + 0.28 * totalG;
+          squatBar.style.width = Math.min(100, (squatSmoothG / 2) * 100) + '%';
+          squatGVal.textContent = squatSmoothG.toFixed(1) + ' G';
+          if (squatState === 'UP') {
+            if (squatSmoothG < 0.83 && (now - lastSquatTs > 450)) { squatState = 'DOWN'; squatDownTs = now; }
+          } else if (squatState === 'DOWN') {
+            if (squatSmoothG > 1.20 && (now - squatDownTs > 180)) {
+              squatCount++; lastSquatTs = now; squatState = 'UP'; squatVal.textContent = squatCount;
+              beep(720, 0.08, 'triangle', 0, 0.14);
+            } else if (now - squatDownTs > 3500) squatState = 'UP';
+          }
+          squatSub.textContent = `남은 시간: ${remain.toFixed(1)}초 · 최고 기록: ${best.squat}회`;
+          if (remain <= 0) { const t = squatCount; stopAllModes(); finishSquat(t); }
+        }
+
+        // 8. 팔 뻗기 정밀도
+        else if (activeMode === 'aim' && aimPhase === 'measuring') {
+          const remain = Math.max(0, 10 - (now - aimStartTs) / 1000);
+          aimSamples++; aimDegSum += degPerSec; aimGSum += linG;
+          aimBar.style.width = Math.min(100, (degPerSec / 40) * 100) + '%';
+          aimDegVal.textContent = Math.round(degPerSec) + ' °/s';
+          aimSub.textContent = `남은 시간: ${remain.toFixed(1)}초`;
+          if (remain <= 0) {
+            const avgD = aimDegSum / Math.max(1, aimSamples), avgG = aimGSum / Math.max(1, aimSamples);
+            stopAllModes(); finishAim(avgD, avgG);
+          }
+        }
+
+        // 9. 관절 가동범위 (중력 벡터 각도)
+        else if (activeMode === 'rom') {
+          const mag = Math.hypot(gx, gy, gz) || 1;
+          const nx = gx / mag, ny = gy / mag, nz = gz / mag;
+
+          if (romPhase === 'calibrating') {
+            romCalibSamples.push({ x: nx, y: ny, z: nz });
+            if (romCalibSamples.length >= 12) {
+              const avg = romCalibSamples.reduce((a, c) => ({ x: a.x + c.x, y: a.y + c.y, z: a.z + c.z }), { x: 0, y: 0, z: 0 });
+              const m = Math.hypot(avg.x, avg.y, avg.z) || 1;
+              romBaseVec = { x: avg.x / m, y: avg.y / m, z: avg.z / m };
+              romSmoothVec = { ...romBaseVec };
+              romPhase = 'measuring';
+              romHero.className = 'result-hero state-armed';
+              romStatus.textContent = '📐 천천히 최대 각도까지 움직이세요! (완료 시 버튼 클릭)';
+              beep(1046, 0.14, 'triangle');
+            }
+          } else if (romPhase === 'measuring' && romBaseVec) {
+            romSmoothVec.x = 0.75 * romSmoothVec.x + 0.25 * nx;
+            romSmoothVec.y = 0.75 * romSmoothVec.y + 0.25 * ny;
+            romSmoothVec.z = 0.75 * romSmoothVec.z + 0.25 * nz;
+            const sm = Math.hypot(romSmoothVec.x, romSmoothVec.y, romSmoothVec.z) || 1;
+            const dot = Math.max(-1, Math.min(1,
+              (romSmoothVec.x / sm) * romBaseVec.x +
+              (romSmoothVec.y / sm) * romBaseVec.y +
+              (romSmoothVec.z / sm) * romBaseVec.z
+            ));
+            romCurrDeg = Math.acos(dot) * (180 / Math.PI);
+            if (romCurrDeg > romPeakDeg) romPeakDeg = romCurrDeg;
+
+            romVal.textContent = romPeakDeg.toFixed(1) + '°';
+            romCurrTxt.textContent = romCurrDeg.toFixed(1) + '°';
+            updateRomArcs(romCurrDeg, romPeakDeg);
+          }
+        }
+
+        // 10. 회전 가동범위 (중력축 기준 자이로 적분)
+        else if (activeMode === 'twist') {
+          const mag = Math.hypot(gx, gy, gz) || 1;
+          const nx = gx / mag, ny = gy / mag, nz = gz / mag;
+
+          if (twistPhase === 'calibrating') {
+            twistCalib.push({ x: nx, y: ny, z: nz });
+            if (twistCalib.length >= 12) {
+              const avg = twistCalib.reduce((a, c) => ({ x: a.x + c.x, y: a.y + c.y, z: a.z + c.z }), { x: 0, y: 0, z: 0 });
+              const m = Math.hypot(avg.x, avg.y, avg.z) || 1;
+              twistGravAxis = { x: avg.x / m, y: avg.y / m, z: avg.z / m };
+              twistPhase = 'measuring';
+              twistHero.className = 'result-hero state-armed';
+              twistStatus.textContent = '🔄 좌우로 끝까지 돌리세요! (완료 시 버튼 클릭)';
+              beep(1046, 0.14, 'triangle');
+            }
+          } else if (twistPhase === 'measuring' && twistGravAxis) {
+            // 중력축 성분 회전 각속도 추출 (X=beta, Y=gamma, Z=alpha)
+            let signedOmega = rBeta * twistGravAxis.x + rGamma * twistGravAxis.y + rAlpha * twistGravAxis.z;
+            if (Math.abs(signedOmega) < 3.5) signedOmega = 0; // 미세 노이즈 데드밴드
+
+            twistAngle += signedOmega * dt;
+            if (twistAngle < twistMin) twistMin = twistAngle;
+            if (twistAngle > twistMax) twistMax = twistAngle;
+
+            const totalSpan = Math.round(Math.abs(twistMin) + Math.abs(twistMax));
+            twistVal.textContent = totalSpan + '°';
+            twistCurrTxt.textContent = Math.round(twistAngle) + '°';
+            twistSub.textContent = `좌/우 최대: ${Math.round(Math.abs(twistMin))}° / ${Math.round(Math.abs(twistMax))}° · 최고 범위: ${best.twist}°`;
+            updateTwistGauge(twistAngle);
           }
         }
       }
